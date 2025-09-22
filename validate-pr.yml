@@ -1,0 +1,56 @@
+pr:
+  branches: [ '*' ]
+
+variables:
+  acrName: 'YOUR_ACR_NAME'
+  CodeAnalysisDir: '$(Build.SourcesDirectory)/CodeAnalysisLogs'
+  SarifOut: '$(CodeAnalysisDir)/tsql-lint.sarif'
+
+jobs:
+- job: LintPR
+  pool:
+    vmImage: 'ubuntu-latest'
+  container:
+    image: '$(acrName).azurecr.io/tsql-lintx:latest-ci'
+    endpoint: 'acrServiceConnection'
+  steps:
+    - checkout: self
+
+    - script: |
+        mkdir -p "$(CodeAnalysisDir)"
+        # changed files in PR, fallback to all *.sql
+        git fetch --no-tags origin +refs/heads/*:refs/remotes/origin/*
+        BASE=$(System.PullRequest.TargetBranch); BASE=${BASE/refs\/heads\//origin\/}
+        git diff --name-only --diff-filter=AMR $BASE...HEAD | grep -Ei '\.sql$' > changed_sql.txt || true
+        [ -s changed_sql.txt ] || find . -type f -iname "*.sql" > changed_sql.txt
+        files=$(tr '\n' ' ' < changed_sql.txt)
+
+        # TSQLLint
+        tsqllint $files --config "/app/config/.tsqllintrc" > "$(CodeAnalysisDir)/tsqllint.out" || true
+
+        # Your console inside the container
+        /app/TsqlLintX scan \
+          --paths $files \
+          --tsqllint-config "/app/config/.tsqllintrc" \
+          --scriptdom-config "/app/config/tsqllintx.json" \
+          --sarif-out "$(SarifOut)" \
+          --post-pr true \
+          --teams-webhook "$(TeamsWebhookUrl)"
+      displayName: 'Run linter inside container'
+      env:
+        SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: '$(CodeAnalysisDir)'
+        artifactName: 'CodeAnalysisLogs'
+      displayName: 'Publish SARIF artifact'
+
+    # # Optional: publish to GHAS Code Scanning (if you use it)
+    # - task: AdvancedSecurity-Publish@1
+    #   condition: succeededOrFailed()
+    #   inputs:
+    #     SarifsInputDirectory: '$(CodeAnalysisDir)'
+    #     Category: 'tsql'
+    #     WaitForProcessing: true
+    #   displayName: 'Publish to GHAS Code Scanning'

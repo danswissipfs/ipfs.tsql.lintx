@@ -1,0 +1,10 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs
+/TsqlLintX.Tests/obj
+/TsqlLintX/.vs
+/TsqlLintX/obj
+/TsqlLintX/bin/Debug/net8.0
+/TsqlLintX.Tests/bin/Debug/net8.0

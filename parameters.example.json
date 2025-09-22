@@ -1,0 +1,6 @@
+{
+  "location": { "value": "centralus" },
+  "envName": { "value": "cae-prod" },
+  "containerImage": { "value": "youracr.azurecr.io/tsql-lintx:latest-job" },
+  "schedule": { "value": "0 1 * * *" }
+}

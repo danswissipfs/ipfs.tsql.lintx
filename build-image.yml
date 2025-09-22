@@ -1,0 +1,52 @@
+trigger:
+  branches: [ main ]
+
+variables:
+  imageRepo: 'tsql-lintx'
+  version: '1.0.0'
+  acrName: 'YOUR_ACR_NAME'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - checkout: self
+
+  - task: Docker@2
+    displayName: 'ACR login'
+    inputs:
+      command: login
+      containerRegistry: 'acrServiceConnection'
+
+  - task: Docker@2
+    displayName: 'Build ci image'
+    inputs:
+      command: build
+      repository: '$(acrName).azurecr.io/$(imageRepo)'
+      Dockerfile: 'Dockerfile'
+      tags: |
+        $(version)-ci
+        latest-ci
+      arguments: --target ci
+
+  - task: Docker@2
+    displayName: 'Build job image'
+    inputs:
+      command: build
+      repository: '$(acrName).azurecr.io/$(imageRepo)'
+      Dockerfile: 'Dockerfile'
+      tags: |
+        $(version)-job
+        latest-job
+      arguments: --target job
+
+  - task: Docker@2
+    displayName: 'Push images'
+    inputs:
+      command: push
+      repository: '$(acrName).azurecr.io/$(imageRepo)'
+      tags: |
+        $(version)-ci
+        latest-ci
+        $(version)-job
+        latest-job

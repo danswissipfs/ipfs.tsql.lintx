@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "select-star": "error",
+    "non-sargable": "warning",
+    "schema-qualify": "warning",
+    "semicolon-termination": "warning"
+  },
+  "compatibility-level": 150
+}

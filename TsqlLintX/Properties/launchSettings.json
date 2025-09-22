@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "TsqlLintX": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    },
+    "ScanDbRepo": {
+      "commandName": "Project",
+      "commandLineArgs": "scan --paths \"/Users/dan/repos/db-repo/**/*.sql\" --sarif-out \"CodeAnalysisLogs/db-lint.sarif\"",
+      "workingDirectory": "/Users/dan/repos"
+    }
+  }
+}

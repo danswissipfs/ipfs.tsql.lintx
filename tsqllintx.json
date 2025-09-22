@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "TSQL001_SelectStar": {
+      "enabled": true,
+      "severity": "warning"
+    },
+    "TSQL002_NoLock": {
+      "enabled": true,
+      "severity": "error"
+    },
+    "TSQL003_TopNoOrder": {
+      "enabled": true,
+      "severity": "error"
+    },
+    "TSQL004_FunctionPredicate": {
+      "enabled": true,
+      "severity": "warning"
+    },
+    "TSQL005_LeadingWildcardLike": {
+      "enabled": false,
+      "severity": "warning"
+    }
+  },
+  "exclusions": [ "migrations/**", "seed/**" ],
+  "parser": {
+    "tsqlVersion": "150",
+    "quotedIdentifiers": true
+  }
+}
